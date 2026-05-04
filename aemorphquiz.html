@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aemorph × Anthropic Academy Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue:      #4A6CF7;
+      --purple:    #7B3FE4;
+      --dark:      #12152A;
+      --dark2:     #1E2240;
+      --dark3:     #252B4A;
+      --mid:       #2E3560;
+      --muted:     #6B74A8;
+      --light:     #A0A8D0;
+      --white:     #FFFFFF;
+      --correct:   #22C55E;
+      --wrong:     #EF4444;
+      --grad:      linear-gradient(135deg, #4A6CF7, #7B3FE4);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 50px;
+    }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--dark);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 16px 80px;
+    }
+    h1, h2, h3 { font-family: 'Syne', sans-serif; }
+    .grad-text {
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hidden { display: none !important; }
+
+    /* ── Start Screen ── */
+    #start-screen {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 12px 0 0;
+      animation: fadeUp .45s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .start-badge {
+      display: inline-block;
+      background: rgba(74,108,247,0.12);
+      border: 1px solid rgba(74,108,247,0.28);
+      color: #8da4ff;
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 6px 18px;
+      border-radius: var(--radius-xl);
+      margin-bottom: 28px;
+    }
+    #start-screen h1 {
+      font-size: clamp(30px, 5vw, 50px);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 18px;
+    }
+    .start-sub {
+      color: var(--light);
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 480px;
+      margin-bottom: 36px;
+    }
+    .topic-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 36px;
+    }
+    .topic-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--dark2);
+      border: 1px solid rgba(255,255,255,0.07);
+      padding: 8px 16px;
+      border-radius: var(--radius-xl);
+      font-size: 13px;
+      color: var(--light);
+      font-family: 'DM Sans', sans-serif;
+    }
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .start-meta {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 44px;
+      background: var(--dark2);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-md);
+      padding: 20px 36px;
+    }
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .meta-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .meta-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .meta-divider {
+      width: 1px;
+      height: 36px;
+      background: rgba(255,255,255,0.08);
+    }
+    .btn-start {
+      background: var(--grad);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 16px 52px;
+      border: none;
+      border-radius: var(--radius-xl);
+      cursor: pointer;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 36px rgba(74,108,247,0.35);
+      transition: opacity .2s, transform .15s;
+    }
+    .btn-start:hover {
+      opacity: .88;
+      transform: translateY(-2px);
+    }
+
+    /* ── Header ── */
+    header {
+      width: 100%;
+      max-width: 760px;
+      padding: 28px 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 40px;
+    }
+    header img {
+      height: 32px;
+      object-fit: contain;
+    }
+    .header-tag {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    /* ── Quiz Screen ── */
+    #quiz-screen {
+      width: 100%;
+      max-width: 720px;
+    }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .progress-bar-bg {
+      flex: 1;
+      height: 6px;
+      background: var(--dark2);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--grad);
+      border-radius: 100px;
+      transition: width .4s ease;
+    }
+    .progress-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .question-card {
+      background: var(--dark2);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius-lg);
+      padding: 36px 40px;
+      margin-bottom: 16px;
+      animation: fadeUp .3s ease both;
+    }
+    .q-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .q-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+    .q-topic-badge {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 100px;
+      background: rgba(123,63,228,0.18);
+      color: #b490ff;
+      border: 1px solid rgba(123,63,228,0.28);
+    }
+    .question-text {
+      font-family: 'Syne', sans-serif;
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 28px;
+      color: var(--white);
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      color: var(--light);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color .15s, background .15s, transform .1s;
+      width: 100%;
+    }
+    .option-btn .opt-letter {
+      min-width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--mid);
+      color: var(--light);
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background .15s, color .15s;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: rgba(74,108,247,0.09);
+      transform: translateX(4px);
+    }
+    .option-btn:hover:not(:disabled) .opt-letter {
+      background: var(--blue);
+      color: #fff;
+    }
+    .option-btn.correct {
+      border-color: var(--correct);
+      background: rgba(34,197,94,0.09);
+    }
+    .option-btn.correct .opt-letter {
+      background: var(--correct);
+      color: #fff;
+    }
+    .option-btn.wrong {
+      border-color: var(--wrong);
+      background: rgba(239,68,68,0.09);
+    }
+    .option-btn.wrong .opt-letter {
+      background: var(--wrong);
+      color: #fff;
+    }
+    .option-btn:disabled { cursor: default; transform: none !important; }
+    .nav-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+    .btn-next {
+      background: var(--grad);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 13px 36px;
+      border: none;
+      border-radius: var(--radius-xl);
+      cursor: pointer;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 20px rgba(74,108,247,0.28);
+      transition: opacity .2s, transform .15s;
+    }
+    .btn-next:hover { opacity: .88; transform: translateY(-1px); }
+    /* ── Results Screen ── */
+    #results-screen {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .results-inner {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeUp .45s ease both;
+    }
+    .score-ring {
+      width: 164px;
+      height: 164px;
+      border-radius: 50%;
+      background: var(--grad);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 32px;
+      box-shadow: 0 0 64px rgba(123,63,228,0.38);
+    }
+    .score-ring .ring-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1;
+      color: #fff;
+    }
+    .score-ring .ring-lbl {
+      font-size: 13px;
+      color: rgba(255,255,255,0.72);
+      margin-top: 2px;
+    }
+    .results-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 30px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .results-sub {
+      color: var(--light);
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 420px;
+      margin-bottom: 36px;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 40px;
+    }
+    .stat-box {
+      background: var(--dark2);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-md);
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .stat-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .stat-val.green { color: var(--correct); }
+    .stat-val.red   { color: var(--wrong); }
+    .stat-val.blue  { color: var(--blue); }
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .btn-restart {
+      background: transparent;
+      border: 1.5px solid var(--blue);
+      color: var(--blue);
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px 44px;
+      border-radius: var(--radius-xl);
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: background .2s, color .2s, transform .15s;
+    }
+    .btn-restart:hover {
+      background: var(--blue);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    /* ── Step 7 Polish ── */
+
+    /* Background ambient orbs */
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 520px;
+      height: 520px;
+      background: rgba(74,108,247,0.12);
+      top: -160px;
+      left: -160px;
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+    body::after {
+      width: 440px;
+      height: 440px;
+      background: rgba(123,63,228,0.10);
+      bottom: -120px;
+      right: -120px;
+      animation: drift 18s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes drift {
+      from { transform: translate(0, 0); }
+      to   { transform: translate(40px, 30px); }
+    }
+
+    /* Ensure content sits above orbs */
+    header, #start-screen, #quiz-screen, #results-screen {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Screen fade transition */
+    #start-screen, #quiz-screen, #results-screen {
+      animation: fadeUp .4s ease both;
+    }
+
+    /* Question card slide-in stagger for options */
+    .option-btn:nth-child(1) { animation: fadeUp .25s .05s ease both; }
+    .option-btn:nth-child(2) { animation: fadeUp .25s .10s ease both; }
+    .option-btn:nth-child(3) { animation: fadeUp .25s .15s ease both; }
+    .option-btn:nth-child(4) { animation: fadeUp .25s .20s ease both; }
+
+    /* Correct answer pulse */
+    @keyframes correctPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(34,197,94,0.45); }
+      70%  { box-shadow: 0 0 0 10px rgba(34,197,94,0); }
+      100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+    }
+    .option-btn.correct {
+      animation: correctPulse .55s ease forwards;
+    }
+
+    /* Score ring glow pulse */
+    @keyframes ringPulse {
+      0%, 100% { box-shadow: 0 0 48px rgba(123,63,228,0.38); }
+      50%       { box-shadow: 0 0 80px rgba(123,63,228,0.60); }
+    }
+    .score-ring {
+      animation: ringPulse 2.4s ease-in-out infinite;
+    }
+
+    /* Topic chip hover */
+    .topic-chip {
+      transition: border-color .15s, background .15s, transform .15s;
+      cursor: default;
+    }
+    .topic-chip:hover {
+      border-color: rgba(74,108,247,0.35);
+      background: rgba(74,108,247,0.07);
+      transform: translateY(-2px);
+    }
+
+    /* Stat box hover */
+    .stat-box {
+      transition: border-color .15s, transform .15s;
+    }
+    .stat-box:hover {
+      border-color: rgba(255,255,255,0.14);
+      transform: translateY(-3px);
+    }
+
+    /* Progress bar glow */
+    .progress-bar-fill {
+      box-shadow: 0 0 10px rgba(74,108,247,0.5);
+    }
+
+    /* Responsive */
+    @media (max-width: 560px) {
+      .question-card { padding: 24px 20px; }
+      .question-text { font-size: 16px; }
+      .start-meta    { padding: 16px 20px; gap: 16px; }
+      .meta-val      { font-size: 22px; }
+      .stat-grid     { grid-template-columns: repeat(3,1fr); gap: 8px; }
+      .stat-val      { font-size: 22px; }
+      .score-ring    { width: 136px; height: 136px; }
+      .ring-num      { font-size: 36px; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <img src="data:image/png;base64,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" alt="Aemorph" />
+    <span class="header-tag">Anthropic Academy Quiz</span>
+  </header>
+
+  <!-- ── START SCREEN ── -->
+  <section id="start-screen">
+    <div class="start-badge">Anthropic Academy × Aemorph</div>
+    <h1>How well do you<br/><span class="grad-text">know your AI tools?</span></h1>
+    <p class="start-sub">30 questions across 5 Anthropic Academy courses. Test what you've learned and see how you stack up.</p>
+
+    <div class="topic-grid">
+      <div class="topic-chip">
+        <span class="chip-dot" style="background:#4A6CF7"></span>Claude 101
+      </div>
+      <div class="topic-chip">
+        <span class="chip-dot" style="background:#7B3FE4"></span>Intro to MCP
+      </div>
+      <div class="topic-chip">
+        <span class="chip-dot" style="background:#22C55E"></span>Agent Skills
+      </div>
+      <div class="topic-chip">
+        <span class="chip-dot" style="background:#F59E0B"></span>Claude Skills
+      </div>
+      <div class="topic-chip">
+        <span class="chip-dot" style="background:#EC4899"></span>AI Fluency
+      </div>
+    </div>
+
+    <div class="start-meta">
+      <div class="meta-item">
+        <span class="meta-val">30</span>
+        <span class="meta-lbl">Questions</span>
+      </div>
+      <div class="meta-divider"></div>
+      <div class="meta-item">
+        <span class="meta-val">5</span>
+        <span class="meta-lbl">Topics</span>
+      </div>
+      <div class="meta-divider"></div>
+      <div class="meta-item">
+        <span class="meta-val">~10</span>
+        <span class="meta-lbl">Minutes</span>
+      </div>
+    </div>
+
+    <button class="btn-start" onclick="startQuiz()">Start Quiz →</button>
+  </section>
+
+  <!-- ── QUIZ SCREEN (added Step 5) ── -->
+  <section id="quiz-screen" class="hidden">
+    <div id="quiz-inner"></div>
+  </section>
+
+  <!-- ── RESULTS SCREEN (added Step 6) ── -->
+  <section id="results-screen" class="hidden">
+    <div id="results-inner"></div>
+  </section>
+
+  <script>
+    // ── Question Bank ──────────────────────────────────────────
+    const questions = [
+      // Claude 101
+      {
+        topic: 'Claude 101',
+        q: 'What is Claude?',
+        options: ['A search engine built by Google','An AI assistant built by Anthropic','A project management tool','An open-source chatbot framework'],
+        answer: 1
+      },
+      {
+        topic: 'Claude 101',
+        q: 'Which of the following best describes a "Project" in Claude?',
+        options: ['A folder for storing files only','A shared workspace that gives Claude persistent context across conversations','A billing plan for teams','A type of API endpoint'],
+        answer: 1
+      },
+      {
+        topic: 'Claude 101',
+        q: 'What is an Artifact in Claude?',
+        options: ['A bug or error in Claude\'s response','A standalone piece of content Claude creates, like code or a document','A saved prompt template','A type of Claude subscription'],
+        answer: 1
+      },
+      {
+        topic: 'Claude 101',
+        q: 'Which of these is a correct way to get better responses from Claude?',
+        options: ['Keep prompts as vague as possible','Use emotional pressure to guide Claude','Provide clear context and specific instructions','Always ask in bullet points'],
+        answer: 2
+      },
+      {
+        topic: 'Claude 101',
+        q: 'What does Claude use to maintain context within a conversation?',
+        options: ['External database lookups','Your browser cookies','The conversation history in the current session','A memory chip in the cloud'],
+        answer: 2
+      },
+      {
+        topic: 'Claude 101',
+        q: 'Which Claude feature allows you to give it standing instructions and background info?',
+        options: ['Artifacts','System prompts / Custom instructions','Voice mode','Search history'],
+        answer: 1
+      },
+      // Intro to MCP
+      {
+        topic: 'Intro to MCP',
+        q: 'What does MCP stand for?',
+        options: ['Multi-Channel Processing','Model Context Protocol','Machine Compute Pipeline','Managed Claude Platform'],
+        answer: 1
+      },
+      {
+        topic: 'Intro to MCP',
+        q: 'What is the primary purpose of MCP?',
+        options: ['To compress AI model sizes','To allow AI models to securely connect to external tools and data sources','To translate prompts into multiple languages','To monitor Claude\'s usage costs'],
+        answer: 1
+      },
+      {
+        topic: 'Intro to MCP',
+        q: 'In MCP architecture, what is a "server"?',
+        options: ['The cloud machine running Claude','A program that exposes tools or data to the AI model','The user\'s browser','Anthropic\'s billing system'],
+        answer: 1
+      },
+      {
+        topic: 'Intro to MCP',
+        q: 'Which of the following is a real-world use case for MCP?',
+        options: ['Changing the font in Claude\'s UI','Connecting Claude to your Google Drive or Slack','Increasing Claude\'s token limit','Translating Claude\'s responses into emoji'],
+        answer: 1
+      },
+      {
+        topic: 'Intro to MCP',
+        q: 'MCP uses which communication style between client and server?',
+        options: ['SMS messaging','Shared spreadsheet','Structured tool calls and responses','Email threads'],
+        answer: 2
+      },
+      {
+        topic: 'Intro to MCP',
+        q: 'Which statement about MCP security is most accurate?',
+        options: ['MCP gives Claude unrestricted access to all your files by default','MCP connections require explicit permissions and user approval','MCP only works on paid Claude plans','MCP bypasses normal Claude safety guidelines'],
+        answer: 1
+      },
+      // Agent Skills
+      {
+        topic: 'Agent Skills',
+        q: 'What is an AI agent?',
+        options: ['A human assistant who uses Claude','An AI system that can take actions and complete multi-step tasks autonomously','A Claude plugin for browsers','A type of API key'],
+        answer: 1
+      },
+      {
+        topic: 'Agent Skills',
+        q: 'What is a "subagent" in Claude Code?',
+        options: ['A junior employee assigned to a project','A specialised agent that handles a delegated portion of a larger task','A backup version of Claude','A read-only mode for Claude'],
+        answer: 1
+      },
+      {
+        topic: 'Agent Skills',
+        q: 'Which best describes "context management" in agentic workflows?',
+        options: ['Deleting old messages to save storage','Strategically controlling what information is passed to keep the agent focused and efficient','Translating context between languages','Saving conversations as PDFs'],
+        answer: 1
+      },
+      {
+        topic: 'Agent Skills',
+        q: 'In an agentic loop, what typically happens after Claude takes an action?',
+        options: ['The session ends automatically','Claude observes the result and decides the next step','The user must manually approve every action','Claude resets its memory'],
+        answer: 1
+      },
+      {
+        topic: 'Agent Skills',
+        q: 'Which is a risk unique to agentic AI systems compared to standard chat?',
+        options: ['Claude responding too slowly','Irreversible real-world actions being taken without sufficient oversight','Claude using too many emoji','Responses being too long'],
+        answer: 1
+      },
+      {
+        topic: 'Agent Skills',
+        q: 'What is the purpose of a SKILL.md file in Claude Code?',
+        options: ['To store the user\'s API keys','To define reusable instructions that Claude automatically applies to the right tasks','To log Claude\'s errors','To set Claude\'s response language'],
+        answer: 1
+      },
+      // Claude Skills
+      {
+        topic: 'Claude Skills',
+        q: 'What is a Claude Skill?',
+        options: ['A certification you earn after completing Anthropic courses','A reusable markdown instruction file that tells Claude how to handle specific task types','A keyboard shortcut in the Claude interface','A special Claude model variant'],
+        answer: 1
+      },
+      {
+        topic: 'Claude Skills',
+        q: 'Where are Skill files typically stored in a Claude Code project?',
+        options: ['In your email drafts','In a /skills or designated folder accessible to Claude','In Anthropic\'s cloud only','In the browser\'s local storage'],
+        answer: 1
+      },
+      {
+        topic: 'Claude Skills',
+        q: 'What file format are Claude Skills written in?',
+        options: ['JSON','Python','Markdown (.md)','XML'],
+        answer: 2
+      },
+      {
+        topic: 'Claude Skills',
+        q: 'Which is the best reason to create a Skill?',
+        options: ['To give Claude internet access','To encode repeated instructions so Claude applies them consistently without re-prompting','To change Claude\'s personality','To increase Claude\'s response speed'],
+        answer: 1
+      },
+      {
+        topic: 'Claude Skills',
+        q: 'When can Claude automatically apply a Skill?',
+        options: ['Only when you type the skill name exactly','When the task matches the context described in the skill\'s description','Only on paid plans','After you restart the conversation'],
+        answer: 1
+      },
+      {
+        topic: 'Claude Skills',
+        q: 'How can Skills be shared across a team in Claude?',
+        options: ['By emailing the .md files manually each time','By storing them in a shared project or repository that team members can access','Skills cannot be shared — they are personal only','By publishing them to the Anthropic marketplace'],
+        answer: 1
+      },
+      // AI Fluency
+      {
+        topic: 'AI Fluency',
+        q: 'What does the "4D Framework" in AI Fluency stand for?',
+        options: ['Design, Develop, Deploy, Debug','Delegation, Description, Discernment, Diligence','Data, Detect, Decide, Document','Draft, Direct, Deliver, Debrief'],
+        answer: 1
+      },
+      {
+        topic: 'AI Fluency',
+        q: 'In the 4D Framework, what does "Delegation" refer to?',
+        options: ['Assigning tasks to human team members','Knowing which tasks are appropriate to hand off to AI','Giving Claude admin access','Creating automated email responses'],
+        answer: 1
+      },
+      {
+        topic: 'AI Fluency',
+        q: 'What does "Discernment" mean in the context of AI Fluency?',
+        options: ['The ability to type faster when using AI','Critically evaluating AI outputs rather than accepting them blindly','Choosing which AI tool to subscribe to','Formatting Claude\'s responses correctly'],
+        answer: 1
+      },
+      {
+        topic: 'AI Fluency',
+        q: 'Which is an example of good "Description" when working with AI?',
+        options: ['"Write something about marketing"','"Can you help me?"','"Write a 200-word LinkedIn post for a B2B SaaS company announcing a new feature, in a professional but friendly tone"','"Do the thing we talked about"'],
+        answer: 2
+      },
+      {
+        topic: 'AI Fluency',
+        q: 'What does "Diligence" mean in the 4D AI Fluency Framework?',
+        options: ['Using AI as fast as possible','Consistently applying responsible, ethical, and thorough practices when collaborating with AI','Paying for the most expensive AI plan','Running AI outputs through a spell checker'],
+        answer: 1
+      },
+      {
+        topic: 'AI Fluency',
+        q: 'What is the ultimate goal of developing AI fluency?',
+        options: ['To replace all human workers with AI','To use AI for every single task without exception','To collaborate with AI effectively, ethically, and safely to enhance your impact','To learn how to build AI models from scratch'],
+        answer: 2
+      }
+    ];
+
+    // ── State ──────────────────────────────────────────────────
+    let current = 0;
+    let score   = 0;
+    let answered = false;
+
+    // ── Screen helpers ─────────────────────────────────────────
+    function show(id) {
+      ['start-screen','quiz-screen','results-screen'].forEach(s => {
+        document.getElementById(s).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    // ── Start ──────────────────────────────────────────────────
+    function startQuiz() {
+      current  = 0;
+      score    = 0;
+      answered = false;
+      show('quiz-screen');
+      renderQuestion();
+    }
+
+    // ── Render question ────────────────────────────────────────
+    function renderQuestion() {
+      const q    = questions[current];
+      const pct  = Math.round((current / questions.length) * 100);
+      const letters = ['A','B','C','D'];
+
+      document.getElementById('quiz-inner').innerHTML = `
+        <div class="progress-wrap">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="width:${pct}%"></div>
+          </div>
+          <span class="progress-label">${current + 1} / ${questions.length}</span>
+        </div>
+
+        <div class="question-card">
+          <div class="q-meta">
+            <span class="q-num">Q${current + 1}</span>
+            <span class="q-topic-badge">${q.topic}</span>
+          </div>
+          <div class="question-text">${q.q}</div>
+          <div class="options">
+            ${q.options.map((opt, i) => `
+              <button class="option-btn" id="opt-${i}" onclick="selectAnswer(${i})">
+                <span class="opt-letter">${letters[i]}</span>
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button class="btn-next hidden" id="btn-next" onclick="nextQuestion()">
+            ${current + 1 === questions.length ? 'See Results →' : 'Next →'}
+          </button>
+        </div>
+      `;
+    }
+
+    // ── Select answer ──────────────────────────────────────────
+    function selectAnswer(idx) {
+      if (answered) return;
+      answered = true;
+      const q = questions[current];
+      const btns = document.querySelectorAll('.option-btn');
+
+      btns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.answer) btn.classList.add('correct');
+        else if (i === idx)  btn.classList.add('wrong');
+      });
+
+      if (idx === q.answer) score++;
+
+      document.getElementById('btn-next').classList.remove('hidden');
+    }
+
+    // ── Next question ──────────────────────────────────────────
+    function nextQuestion() {
+      current++;
+      answered = false;
+      if (current >= questions.length) {
+        showResults();
+      } else {
+        renderQuestion();
+      }
+    }
+
+    // ── Results ────────────────────────────────────────────────
+    function showResults() {
+      show('results-screen');
+
+      const total   = questions.length;
+      const wrong   = total - score;
+      const pct     = Math.round((score / total) * 100);
+
+      let emoji, title, msg;
+      if (pct === 100) {
+        emoji = '🏆'; title = 'Perfect Score!';
+        msg = 'Outstanding — you nailed every single question. You clearly know your Anthropic Academy inside out.';
+      } else if (pct >= 80) {
+        emoji = '🎉'; title = 'Excellent Work!';
+        msg = 'Strong result — you\'ve got a solid grasp of the Anthropic Academy material. A couple of areas to revisit.';
+      } else if (pct >= 60) {
+        emoji = '👍'; title = 'Good Effort!';
+        msg = 'Decent foundation — worth going back through the courses you found tricky to lock in those concepts.';
+      } else if (pct >= 40) {
+        emoji = '📚'; title = 'Keep Learning!';
+        msg = 'You\'re on your way — revisit the Anthropic Academy courses and give it another shot.';
+      } else {
+        emoji = '💡'; title = 'Room to Grow!';
+        msg = 'No worries — the Anthropic Academy courses are free and worth going through. You\'ll get there.';
+      }
+
+      document.getElementById('results-inner').innerHTML = `
+        <div class="results-inner">
+          <div class="score-ring">
+            <span class="ring-num">${pct}%</span>
+            <span class="ring-lbl">${score} / ${total}</span>
+          </div>
+
+          <div class="results-title">${emoji} ${title}</div>
+          <p class="results-sub">${msg}</p>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <span class="stat-val green">${score}</span>
+              <span class="stat-lbl">Correct</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-val red">${wrong}</span>
+              <span class="stat-lbl">Incorrect</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-val blue">${pct}%</span>
+              <span class="stat-lbl">Score</span>
+            </div>
+          </div>
+
+          <button class="btn-restart" onclick="restartQuiz()">↩ Try Again</button>
+        </div>
+      `;
+    }
+
+    // ── Restart ────────────────────────────────────────────────
+    function restartQuiz() {
+      show('start-screen');
+    }
+  </script>
+
+</body>
+</html>
